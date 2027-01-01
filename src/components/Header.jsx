@@ -329,62 +329,99 @@ export function Header({ currentPath = "/" }) {
           </button>
         </div>
 
-        {/* Mobile Drawer */}
+        {/* Mobile Backdrop & Compact Two-Column Drawer */}
         {mobileOpen && (
-          <nav
-            id="mobile-navigation"
-            aria-label="Mobile navigation"
-            className="surface-gradient-panel max-h-[calc(100vh-7rem)] overflow-y-auto border-x-0 border-b-0 border-t border-[#93C5FD]/60 px-4 pb-5 pt-3 shadow-lg lg:hidden sm:px-6"
-          >
-            <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
-              {navLinks.map((link) => {
-                const target = getNavTarget(link);
-                const isActive = activeLabel === link.label;
-                return (
-                  <a
-                    key={link.label}
-                    href={target}
-                    onClick={(e) => handleSelectNav(link.label, target, e)}
-                    aria-current={isActive ? "page" : undefined}
-                    className={`block rounded-xl px-3.5 py-2.5 text-[14px] font-semibold transition-colors ${isActive
-                      ? "btn-brand-gradient text-white shadow-xs"
-                      : "text-[#0F1D42] hover:bg-white/70 hover:text-[#1D4ED8]"
-                      }`}
-                  >
-                    {link.label}
-                  </a>
-                );
-              })}
-            </div>
-            <div className="mt-4 flex flex-col gap-2.5 border-t border-[#E2E8F0] pt-4 sm:flex-row">
-              <a
-                href="/#student-corner"
-                onClick={(e) => handleSelectNav("Result", "/#student-corner", e)}
-                className="result-blink inline-flex flex-1 items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-[14px] font-bold"
-              >
-                <span className="relative flex h-2 w-2" aria-hidden="true">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#8F141C] opacity-75" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-[#8F141C]" />
-                </span>
-                Result 2026
-              </a>
-              <a
-                href={missionCta.href?.startsWith("#") ? `/${missionCta.href}` : missionCta.href || "/#contact"}
-                title={missionCta.description || undefined}
-                onClick={(e) =>
-                  handleSelectNav(
-                    "Contact",
-                    missionCta.href?.startsWith("#") ? `/${missionCta.href}` : missionCta.href || "/#contact",
-                    e
-                  )
-                }
-                className="btn-brand-gradient inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-[13.5px] font-semibold shadow-xs"
-              >
-                {missionCta.label || "Join Our Mission"}
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </a>
-            </div>
-          </nav>
+          <>
+            <div
+              aria-hidden="true"
+              onClick={() => setMobileOpen(false)}
+              className="fixed inset-0 top-[66px] z-40 bg-[#0B173D]/25 backdrop-blur-[2px] sm:top-[72px] lg:hidden"
+            />
+            <nav
+              id="mobile-navigation"
+              aria-label="Mobile navigation"
+              className="relative z-50 max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-[#93C5FD]/60 bg-gradient-to-br from-[#F0F6FF] via-white to-[#FFF1F2] px-4 pb-5 pt-3.5 shadow-2xl lg:hidden sm:px-6"
+            >
+              <div className="grid grid-cols-2 gap-2">
+                {fallbackPrimary.map((link) => {
+                  const target = getNavTarget(link);
+                  const isActive = activeLabel === link.label;
+                  return (
+                    <a
+                      key={link.label}
+                      href={target}
+                      onClick={(e) => handleSelectNav(link.label, target, e)}
+                      aria-current={isActive ? "page" : undefined}
+                      className={`flex items-center justify-center rounded-xl px-3 py-2 text-center text-[13px] font-semibold transition-colors ${isActive
+                        ? "btn-brand-gradient text-white shadow-xs"
+                        : "border border-[#E2E8F0]/80 bg-white/85 text-[#0F1D42] hover:border-[#93C5FD] hover:text-[#1D4ED8]"
+                        }`}
+                    >
+                      {link.label}
+                    </a>
+                  );
+                })}
+              </div>
+
+              {moreLinks.length > 0 && (
+                <div className="mt-3.5 border-t border-[#CBD5E1]/60 pt-3">
+                  <p className="mb-2 px-0.5 text-[11px] font-bold tracking-[0.08em] text-[#64748B] uppercase">
+                    Explore Sections &amp; Pages
+                  </p>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {moreLinks.map((link) => {
+                      const target = getNavTarget(link);
+                      const isActive = activeLabel === link.label;
+                      const isWide = link.label.length > 18;
+                      return (
+                        <a
+                          key={link.label}
+                          href={target}
+                          onClick={(e) => handleSelectNav(link.label, target, e)}
+                          aria-current={isActive ? "page" : undefined}
+                          className={`flex items-center justify-center rounded-lg px-3 py-1.5 text-center text-[12.5px] font-medium transition-colors ${isWide ? "col-span-2" : ""} ${isActive
+                            ? "btn-brand-gradient font-semibold text-white shadow-2xs"
+                            : "bg-white/75 text-[#334155] hover:bg-white hover:text-[#1D4ED8]"
+                            }`}
+                        >
+                          {link.label}
+                        </a>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              <div className="mt-3.5 grid grid-cols-2 gap-2.5 border-t border-[#CBD5E1]/60 pt-3.5">
+                <a
+                  href="/#student-corner"
+                  onClick={(e) => handleSelectNav("Result", "/#student-corner", e)}
+                  className="result-blink inline-flex items-center justify-center gap-2 rounded-xl border px-3 py-2 text-[13px] font-bold"
+                >
+                  <span className="relative flex h-2 w-2" aria-hidden="true">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#8F141C] opacity-75" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-[#8F141C]" />
+                  </span>
+                  Result 2026
+                </a>
+                <a
+                  href={missionCta.href?.startsWith("#") ? `/${missionCta.href}` : missionCta.href || "/#contact"}
+                  title={missionCta.description || undefined}
+                  onClick={(e) =>
+                    handleSelectNav(
+                      "Contact",
+                      missionCta.href?.startsWith("#") ? `/${missionCta.href}` : missionCta.href || "/#contact",
+                      e
+                    )
+                  }
+                  className="btn-brand-gradient inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-[13px] font-semibold shadow-xs"
+                >
+                  {missionCta.label || "Join Our Mission"}
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              </div>
+            </nav>
+          </>
         )}
       </header>
 
