@@ -1,0 +1,410 @@
+import React, { useEffect, useRef, useState } from "react";
+import {
+  ArrowRight,
+  ChevronDown,
+  Heart,
+  Mail,
+  MapPin,
+  Menu,
+  Phone,
+  X,
+} from "lucide-react";
+import { BrandLogo } from "./BrandLogo";
+import { NAV_MENU_LINKS, ORG_INFO } from "../data/samitiData";
+import { useSiteContent } from "../context/SiteContentContext";
+import { getNavTarget, navigateTo, PAGE_ROUTES } from "../lib/router";
+
+const ROUTE_TO_LABEL = {
+  [PAGE_ROUTES.about]: "About Us",
+  [PAGE_ROUTES.olympiad]: "UP Talent Olympiad",
+  [PAGE_ROUTES.ratanAward]: "Sarva Shiksha Ratan Award",
+  [PAGE_ROUTES.news]: "News",
+  [PAGE_ROUTES.gallery]: "Gallery",
+};
+
+const PRIMARY_LABELS = new Set([
+  "Home",
+  "About Us",
+  "Our Work",
+  "UP Talent Olympiad",
+  "Result",
+  "Contact",
+]);
+
+export function Header({ currentPath = "/" }) {
+  const { content } = useSiteContent();
+  const org = content.settings?.orgInfo || ORG_INFO;
+  const navLinks = content.settings?.navMenuLinks || NAV_MENU_LINKS;
+  const missionCta = content.cta || { label: "Join Our Mission", href: "#contact" };
+
+  const primaryLinks = navLinks.filter((l) => PRIMARY_LABELS.has(l.label)).slice(0, 6);
+  const fallbackPrimary = primaryLinks.length >= 4 ? primaryLinks : navLinks.slice(0, 6);
+  const primarySet = new Set(fallbackPrimary.map((l) => l.label));
+  const moreLinks = navLinks.filter((l) => !primarySet.has(l.label));
+
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [activeLabel, setActiveLabel] = useState(() => {
+    if (currentPath !== PAGE_ROUTES.home && ROUTE_TO_LABEL[currentPath]) {
+      return ROUTE_TO_LABEL[currentPath];
+    }
+    if (typeof window !== "undefined" && window.location.hash) {
+      const match =
+        fallbackPrimary.find((l) => l.href === window.location.hash) ||
+        navLinks.find((l) => l.href === window.location.hash);
+      if (match) return match.label;
+    }
+    return fallbackPrimary[0]?.label || "Home";
+  });
+
+  const moreRef = useRef(null);
+  const scrollLockUntilRef = useRef(0);
+
+  const isMoreActive = !primarySet.has(activeLabel) && moreLinks.some((l) => l.label === activeLabel);
+
+  useEffect(() => {
+    const syncActive = () => {
+      if (currentPath !== PAGE_ROUTES.home) {
+        const matched =
+          ROUTE_TO_LABEL[currentPath] ||
+          navLinks.find((l) => getNavTarget(l) === currentPath)?.label ||
+          fallbackPrimary[0]?.label ||
+          "Home";
+        setActiveLabel(matched);
+        return;
+      }
+      if (typeof window !== "undefined" && window.location.hash) {
+        const hash = window.location.hash;
+        const hashMatch =
+          fallbackPrimary.find((l) => l.href === hash || getNavTarget(l) === `/${hash}`) ||
+          navLinks.find((l) => l.href === hash || getNavTarget(l) === `/${hash}`);
+        if (hashMatch) {
+          setActiveLabel(hashMatch.label);
+          return;
+        }
+      }
+      setActiveLabel(fallbackPrimary[0]?.label || "Home");
+    };
+
+    syncActive();
+    window.addEventListener("popstate", syncActive);
+    window.addEventListener("samiti:routechange", syncActive);
+    return () => {
+      window.removeEventListener("popstate", syncActive);
+      window.removeEventListener("samiti:routechange", syncActive);
+    };
+  }, [currentPath, navLinks]);
+
+  useEffect(() => {
+    // Primary links take precedence over secondary links that share an anchor (e.g. #student-corner, #contact)
+    const orderedForSpy = [...fallbackPrimary, ...moreLinks].filter(
+      (link) => typeof link.href === "string" && link.href.startsWith("#")
+    );
+
+    const onScroll = () => {
+      setScrolled(window.scrollY > 10);
+      if (currentPath !== PAGE_ROUTES.home) return;
+      if (Date.now() < scrollLockUntilRef.current) return;
+
+      // Keep Contact active when scrolled to the bottom of the page
+      const atBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 28;
+      if (atBottom) {
+        const contactLink = fallbackPrimary.find((l) => l.href === "#contact");
+        if (contactLink) {
+          setActiveLabel(contactLink.label);
+          return;
+        }
+      }
+
+      const probe = window.scrollY + 135;
+      let bestLabel = fallbackPrimary[0]?.label || "Home";
+      let bestTop = -Infinity;
+
+      for (const link of orderedForSpy) {
+        const el = document.getElementById(link.href.slice(1));
+        if (!el) continue;
+        const top = el.getBoundingClientRect().top + window.scrollY;
+        if (top <= probe && top > bestTop) {
+          bestTop = top;
+          bestLabel = link.label;
+        }
+      }
+      setActiveLabel(bestLabel);
+    };
+
+    const onHashChange = () => {
+      if (currentPath !== PAGE_ROUTES.home || !window.location.hash) return;
+      const hash = window.location.hash;
+      const match =
+        fallbackPrimary.find((l) => l.href === hash || getNavTarget(l) === `/${hash}`) ||
+        navLinks.find((l) => l.href === hash || getNavTarget(l) === `/${hash}`);
+      if (match) setActiveLabel(match.label);
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("hashchange", onHashChange);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("hashchange", onHashChange);
+    };
+  }, [navLinks, currentPath]);
+
+  useEffect(() => {
+    const handleOutside = (e) => {
+      if (moreRef.current && !moreRef.current.contains(e.target)) {
+        setMoreOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, []);
+
+  const handleSelectNav = (label, target, event) => {
+    if (target) {
+      navigateTo(target, event);
+    }
+    if (label) {
+      setActiveLabel(label);
+      scrollLockUntilRef.current = Date.now() + 1300;
+    }
+    setMobileOpen(false);
+    setMoreOpen(false);
+  };
+
+  return (
+    <>
+      {/* Top Utility Bar — Hidden on mobile, visible md+ */}
+      <div className="hidden md:block border-b border-white/10 bg-gradient-to-r from-[#0F1D42] via-[#1D4ED8] to-[#8F141C] text-slate-100">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2 text-[12.5px] font-medium sm:px-6 lg:px-8">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+            <a
+              className="inline-flex items-center gap-1.5 transition-colors hover:text-white"
+              href={org.emailHref || ORG_INFO.emailHref}
+            >
+              <Mail className="h-3.5 w-3.5 shrink-0 text-[#C99B3B]" aria-hidden="true" />
+              <span>{org.email}</span>
+            </a>
+            <a
+              className="inline-flex items-center gap-1.5 transition-colors hover:text-white tabular-nums"
+              href={org.phoneHref || ORG_INFO.phoneHref}
+            >
+              <Phone className="h-3.5 w-3.5 shrink-0 text-[#C99B3B]" aria-hidden="true" />
+              {org.phone}
+            </a>
+          </div>
+          <div className="flex items-center gap-5">
+            <span className="inline-flex items-center gap-1.5">
+              <MapPin className="h-3.5 w-3.5 shrink-0 text-[#C99B3B]" aria-hidden="true" />
+              {org.location}
+            </span>
+            <span className="inline-flex items-center gap-1.5 text-white/95">
+              <Heart className="h-3.5 w-3.5 shrink-0 text-[#C99B3B]" aria-hidden="true" />
+              Serving Since {org.foundedYear}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Single-Row Sticky Navigation */}
+      <header
+        className={`header-gradient sticky top-0 z-50 w-full transition-all duration-200 backdrop-blur-md ${scrolled
+          ? "border-b border-[#93C5FD]/65 shadow-[0_6px_26px_-12px_rgba(29,78,216,0.22)]"
+          : "border-b border-[#BFDBFE]/60"
+          }`}
+      >
+        <div className="mx-auto flex h-[66px] sm:h-[72px] max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+          {/* Left: Official Logo */}
+          <div className="shrink-0" onClick={() => handleSelectNav("Home")}>
+            <BrandLogo />
+          </div>
+
+          {/* Center: Pill Capsule Navigation with Active Selection */}
+          <nav
+            aria-label="Primary navigation"
+            className="hidden lg:flex items-center justify-center gap-0.5 rounded-full border border-[#93C5FD]/55 bg-gradient-to-r from-[#DBEAFE]/75 via-white/80 to-[#FEE2E2]/75 p-1 shadow-2xs xl:gap-1"
+          >
+            {fallbackPrimary.map((link) => {
+              const target = getNavTarget(link);
+              const isActive = activeLabel === link.label;
+              return (
+                <a
+                  key={link.label}
+                  href={target}
+                  onClick={(e) => handleSelectNav(link.label, target, e)}
+                  aria-current={isActive ? "page" : undefined}
+                  className={`whitespace-nowrap rounded-full px-2.5 py-1.5 text-[12.5px] font-semibold transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] xl:px-3.5 xl:text-[13px] ${isActive
+                    ? "btn-brand-gradient text-white shadow-xs"
+                    : "text-[#0F1D42] hover:bg-white/85 hover:text-[#1D4ED8]"
+                    }`}
+                >
+                  {link.label}
+                </a>
+              );
+            })}
+
+            {moreLinks.length > 0 && (
+              <div
+                ref={moreRef}
+                className="relative"
+                onMouseEnter={() => setMoreOpen(true)}
+                onMouseLeave={() => setMoreOpen(false)}
+              >
+                <button
+                  type="button"
+                  onClick={() => setMoreOpen((open) => !open)}
+                  aria-expanded={moreOpen}
+                  aria-haspopup="menu"
+                  className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[12.5px] font-semibold transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] xl:px-3.5 xl:text-[13px] ${isMoreActive
+                    ? "btn-brand-gradient text-white shadow-xs"
+                    : moreOpen
+                      ? "bg-white/90 text-[#1D4ED8]"
+                      : "text-[#0F1D42] hover:bg-white/85 hover:text-[#1D4ED8]"
+                    }`}
+                >
+                  Explore
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 transition-transform duration-200 ${moreOpen ? "rotate-180" : ""}`}
+                    aria-hidden="true"
+                  />
+                </button>
+
+                {moreOpen && (
+                  <div className="absolute left-0 top-full z-50 pt-2">
+                    <div
+                      role="menu"
+                      className="surface-gradient-panel w-64 rounded-2xl p-2 shadow-xl ring-1 ring-[#0F1D42]/10"
+                    >
+                      {moreLinks.map((link) => {
+                        const target = getNavTarget(link);
+                        const isItemActive = activeLabel === link.label;
+                        return (
+                          <a
+                            key={link.label}
+                            role="menuitem"
+                            href={target}
+                            onClick={(e) => handleSelectNav(link.label, target, e)}
+                            className={`block rounded-xl px-3.5 py-2 text-[13.5px] font-medium transition-colors ${isItemActive
+                              ? "btn-brand-gradient font-semibold text-white shadow-2xs"
+                              : "text-[#0F1D42] hover:bg-white/75 hover:text-[#1D4ED8]"
+                              }`}
+                          >
+                            {link.label}
+                          </a>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </nav>
+
+          {/* Right: Blinking Result 2026 Quick Link (lg+) */}
+          <div className="hidden lg:flex shrink-0 items-center">
+            <a
+              href="/#student-corner"
+              onClick={(e) => handleSelectNav("Result", "/#student-corner", e)}
+              className="result-blink inline-flex items-center gap-2 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-[13px] font-bold transition-transform hover:scale-[1.03]"
+            >
+              <span className="relative flex h-2 w-2" aria-hidden="true">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#8F141C] opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-[#8F141C]" />
+              </span>
+              Result 2026
+            </a>
+          </div>
+
+          {/* Mobile / Tablet Hamburger */}
+          <button
+            type="button"
+            onClick={() => setMobileOpen((open) => !open)}
+            className="btn-secondary-gradient inline-flex items-center justify-center rounded-xl p-2.5 text-[#0F1D42] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] lg:hidden"
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-navigation"
+            aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+          >
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
+
+        {/* Mobile Drawer */}
+        {mobileOpen && (
+          <nav
+            id="mobile-navigation"
+            aria-label="Mobile navigation"
+            className="surface-gradient-panel max-h-[calc(100vh-7rem)] overflow-y-auto border-x-0 border-b-0 border-t border-[#93C5FD]/60 px-4 pb-5 pt-3 shadow-lg lg:hidden sm:px-6"
+          >
+            <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
+              {navLinks.map((link) => {
+                const target = getNavTarget(link);
+                const isActive = activeLabel === link.label;
+                return (
+                  <a
+                    key={link.label}
+                    href={target}
+                    onClick={(e) => handleSelectNav(link.label, target, e)}
+                    aria-current={isActive ? "page" : undefined}
+                    className={`block rounded-xl px-3.5 py-2.5 text-[14px] font-semibold transition-colors ${isActive
+                      ? "btn-brand-gradient text-white shadow-xs"
+                      : "text-[#0F1D42] hover:bg-white/70 hover:text-[#1D4ED8]"
+                      }`}
+                  >
+                    {link.label}
+                  </a>
+                );
+              })}
+            </div>
+            <div className="mt-4 flex flex-col gap-2.5 border-t border-[#E2E8F0] pt-4 sm:flex-row">
+              <a
+                href="/#student-corner"
+                onClick={(e) => handleSelectNav("Result", "/#student-corner", e)}
+                className="result-blink inline-flex flex-1 items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-[14px] font-bold"
+              >
+                <span className="relative flex h-2 w-2" aria-hidden="true">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#8F141C] opacity-75" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-[#8F141C]" />
+                </span>
+                Result 2026
+              </a>
+              <a
+                href={missionCta.href?.startsWith("#") ? `/${missionCta.href}` : missionCta.href || "/#contact"}
+                title={missionCta.description || undefined}
+                onClick={(e) =>
+                  handleSelectNav(
+                    "Contact",
+                    missionCta.href?.startsWith("#") ? `/${missionCta.href}` : missionCta.href || "/#contact",
+                    e
+                  )
+                }
+                className="btn-brand-gradient inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-[13.5px] font-semibold shadow-xs"
+              >
+                {missionCta.label || "Join Our Mission"}
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            </div>
+          </nav>
+        )}
+      </header>
+
+      {/* Vertical Right-Edge Floating Join Our Mission Tab (lg+) */}
+      <a
+        href={missionCta.href?.startsWith("#") ? `/${missionCta.href}` : missionCta.href || "/#contact"}
+        title={missionCta.description || undefined}
+        aria-label={missionCta.label || "Join Our Mission"}
+        onClick={(e) =>
+          handleSelectNav(
+            "Contact",
+            missionCta.href?.startsWith("#") ? `/${missionCta.href}` : missionCta.href || "/#contact",
+            e
+          )
+        }
+        className="mission-float-tab fixed right-0 top-1/2 z-40 hidden -translate-y-1/2 items-center gap-1.5 rounded-l-xl border-y border-l-2 border-y-white/25 border-l-[#FBBF24] px-1.5 py-3 text-[11.5px] font-bold tracking-wide text-white hover:-translate-x-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] focus-visible:ring-offset-2 lg:inline-flex"
+      >
+        <span>{missionCta.label || "Join Our Mission"}</span>
+        <ArrowRight className="h-3.5 w-3.5 rotate-90" aria-hidden="true" />
+      </a>
+    </>
+  );
+}

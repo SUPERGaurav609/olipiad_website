@@ -1,0 +1,292 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Sora", "Poppins", system-ui, sans-serif;
+  --font-sans: "Poppins", system-ui, -apple-system, sans-serif;
+  --font-body: "Poppins", system-ui, -apple-system, sans-serif;
+
+  --color-brand-navy: #0B173D;
+  --color-brand-cobalt: #1D4ED8;
+  --color-brand-cobalt-hover: #1E40AF;
+  --color-brand-crimson: #8F141C;
+  --color-brand-gold: #C99B3B;
+  --color-surface-white: #FFFFFF;
+  --color-surface-ivory: #F8FAFC;
+  --color-border-subtle: #E2E8F0;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: #0B173D;
+    background-color: #E2EAFF;
+    background-image: linear-gradient(135deg, #D5E4FE 0%, #EDE9FE 50%, #FDD9DC 100%);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    font-family: var(--font-body);
+    color: #1E293B;
+    background-color: #E2EAFF;
+    background-image: linear-gradient(135deg, #D5E4FE 0%, #EDE9FE 50%, #FDD9DC 100%);
+    overflow-x: hidden;
+    font-size: 16px;
+    line-height: 1.65;
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    color: #0B173D;
+    letter-spacing: -0.02em;
+  }
+
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-sans);
+    color: #0B173D;
+    letter-spacing: -0.015em;
+  }
+
+  [id] {
+    scroll-margin-top: 84px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Primary Blue <-> Red gradient CTA */
+.btn-brand-gradient {
+  background-image: linear-gradient(125deg, #0F1D42 0%, #1D4ED8 46%, #8F141C 100%);
+  background-size: 170% 170%;
+  background-position: 0% 50%;
+  color: #FFFFFF;
+  transition: background-position 320ms ease, transform 180ms ease, box-shadow 220ms ease;
+}
+
+.btn-brand-gradient:hover {
+  background-position: 100% 50%;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px -8px rgba(29, 78, 216, 0.42), 0 6px 14px -6px rgba(143, 20, 28, 0.34);
+}
+
+/* Secondary frosted Blue <-> Red gradient button */
+.btn-secondary-gradient {
+  background-image: linear-gradient(135deg, rgba(239, 246, 255, 0.96) 0%, rgba(255, 255, 255, 0.94) 50%, rgba(254, 242, 242, 0.96) 100%);
+  border: 1px solid rgba(147, 197, 253, 0.85);
+  color: #0F1D42;
+  transition: background-image 220ms ease, border-color 220ms ease, color 220ms ease, transform 180ms ease, box-shadow 220ms ease;
+}
+
+.btn-secondary-gradient:hover {
+  background-image: linear-gradient(135deg, #DBEAFE 0%, #EDE9FE 50%, #FEE2E2 100%);
+  border-color: #1D4ED8;
+  color: #1D4ED8;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px -10px rgba(29, 78, 216, 0.28);
+}
+
+/* Blue -> Red gradient text accent & section headings */
+.text-brand-gradient {
+  background-image: linear-gradient(120deg, #1D4ED8 0%, #6D1D5C 52%, #9B1C23 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+main section h2 {
+  background-image: linear-gradient(115deg, #0B173D 0%, #1D4ED8 52%, #8F141C 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Sticky header frosted Blue <-> Red gradient */
+.header-gradient {
+  background-image: linear-gradient(90deg, rgba(224, 236, 255, 0.94) 0%, rgba(248, 250, 255, 0.96) 50%, rgba(254, 226, 226, 0.94) 100%);
+}
+
+/* Rich layered Hero Blue -> Indigo -> Red gradient */
+.hero-gradient-bg {
+  background-color: #DCE7FE;
+  background-image:
+    radial-gradient(circle at 14% 22%, rgba(29, 78, 216, 0.22), transparent 46%),
+    radial-gradient(circle at 86% 24%, rgba(143, 20, 28, 0.18), transparent 48%),
+    linear-gradient(135deg, #C7DCFE 0%, #E7E5FE 46%, #FCE0E7 76%, #FBCFD5 100%);
+}
+
+/* Alternating section Blue -> Red & Red -> Blue gradient waves */
+.section-soft-gradient {
+  background-color: #DCE7FE;
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(29, 78, 216, 0.17), transparent 46%),
+    radial-gradient(circle at 88% 82%, rgba(143, 20, 28, 0.16), transparent 46%),
+    linear-gradient(135deg, #CDE0FE 0%, #EAE7FE 50%, #FCCFD5 100%);
+}
+
+.section-gradient-alt {
+  background-color: #F4DFE9;
+  background-image:
+    radial-gradient(circle at 86% 18%, rgba(29, 78, 216, 0.16), transparent 46%),
+    radial-gradient(circle at 14% 82%, rgba(143, 20, 28, 0.16), transparent 46%),
+    linear-gradient(225deg, #FCCFD5 0%, #ECE8FE 50%, #CDE0FE 100%);
+}
+
+/* Blue -> Red eyebrow pill & gradient content chips */
+.eyebrow-gradient-pill {
+  background-image: linear-gradient(90deg, #DBEAFE 0%, #EDE9FE 52%, #FEE2E2 100%);
+  border: 1px solid rgba(99, 102, 241, 0.34);
+  color: #0B173D;
+}
+
+.chip-gradient {
+  background-image: linear-gradient(90deg, rgba(219, 234, 254, 0.92) 0%, rgba(238, 242, 255, 0.94) 50%, rgba(254, 226, 226, 0.92) 100%);
+  border: 1px solid rgba(147, 197, 253, 0.72);
+  color: #0F1D42;
+}
+
+/* Blue -> Indigo -> Crimson gradient icon container */
+.icon-brand-gradient {
+  background-image: linear-gradient(135deg, #0F1D42 0%, #1D4ED8 50%, #8F141C 100%);
+  color: #FFFFFF;
+  box-shadow: 0 6px 14px -4px rgba(29, 78, 216, 0.34), 0 4px 10px -4px rgba(143, 20, 28, 0.25);
+}
+
+/* Frosted Blue -> Red gradient content panel */
+.surface-gradient-panel {
+  background-image: linear-gradient(138deg, rgba(219, 234, 254, 0.88) 0%, rgba(245, 247, 255, 0.92) 50%, rgba(254, 226, 226, 0.88) 100%);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(99, 102, 241, 0.26);
+  box-shadow:
+    0 2px 6px rgba(11, 23, 61, 0.04),
+    0 12px 28px -14px rgba(29, 78, 216, 0.14);
+}
+
+/* Crisp SaaS-editorial Blue <-> Red gradient card surface (static, no hover effect) */
+.editorial-card {
+  background-image: linear-gradient(140deg,
+      rgba(219, 234, 254, 0.88) 0%,
+      rgba(245, 247, 255, 0.93) 48%,
+      rgba(254, 226, 226, 0.88) 100%);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(99, 102, 241, 0.28);
+  box-shadow:
+    0 2px 6px rgba(11, 23, 61, 0.05),
+    0 14px 30px -14px rgba(29, 78, 216, 0.16),
+    0 10px 24px -16px rgba(143, 20, 28, 0.14);
+}
+
+.mission-float {
+  writing-mode: vertical-rl;
+}
+
+@keyframes mission-shimmer {
+  0% {
+    transform: translateY(-130%);
+    opacity: 0;
+  }
+
+  20% {
+    opacity: 0.55;
+  }
+
+  60% {
+    transform: translateY(130%);
+    opacity: 0;
+  }
+
+  100% {
+    transform: translateY(130%);
+    opacity: 0;
+  }
+}
+
+@keyframes mission-glow {
+
+  0%,
+  100% {
+    box-shadow: -6px 8px 24px -4px rgba(29, 78, 216, 0.42), 0 0 0 0 rgba(143, 20, 28, 0.3);
+  }
+
+  50% {
+    box-shadow: -8px 10px 30px -2px rgba(143, 20, 28, 0.48), 0 0 0 6px rgba(29, 78, 216, 0.14);
+  }
+}
+
+.mission-float-tab {
+  writing-mode: vertical-rl;
+  background-image: linear-gradient(180deg, #0B173D 0%, #1D4ED8 48%, #8F141C 100%);
+  animation: mission-glow 2.4s ease-in-out infinite;
+  overflow: hidden;
+  transition: transform 220ms ease, filter 220ms ease;
+}
+
+.mission-float-tab::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 55%;
+  background: linear-gradient(180deg, transparent 0%, rgba(255, 255, 255, 0.38) 50%, transparent 100%);
+  pointer-events: none;
+  animation: mission-shimmer 2.8s ease-in-out infinite;
+}
+
+.mission-float-tab:hover {
+  filter: brightness(1.08);
+}
+
+/* Eye-catching Result 2026 attention blink matching Blue-Red theme */
+@keyframes result-blink {
+
+  0%,
+  100% {
+    color: #8F141C;
+    background-color: #FEF2F2;
+    border-color: #FCA5A5;
+    box-shadow: 0 0 0 0 rgba(143, 20, 28, 0.25);
+  }
+
+  50% {
+    color: #1D4ED8;
+    background-color: #EFF6FF;
+    border-color: #93C5FD;
+    box-shadow: 0 0 0 4px rgba(29, 78, 216, 0.12);
+  }
+}
+
+.result-blink {
+  animation: result-blink 1.2s ease-in-out infinite;
+}
+
+.scroll-reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 0.5s ease,
+    transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.scroll-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
