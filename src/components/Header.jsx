@@ -355,9 +355,9 @@ export function Header({ currentPath = "/" }) {
             <nav
               id="mobile-navigation"
               aria-label="Mobile navigation"
-              className="relative z-50 overflow-visible border-t border-[#93C5FD]/60 bg-gradient-to-br from-[#F0F6FF] via-white to-[#FFF1F2] px-4 pb-3.5 pt-2.5 shadow-xl lg:hidden sm:px-6"
+              className="relative z-50 overflow-visible border-t border-[#93C5FD]/60 bg-gradient-to-br from-[#F0F6FF] via-white to-[#FFF1F2] px-4 pb-3.5 pt-3 shadow-xl lg:hidden sm:px-6"
             >
-              <div className="grid grid-cols-2 gap-1.5">
+              <div className="flex flex-wrap items-center justify-center gap-1">
                 {fallbackPrimary.map((link) => {
                   const target = getNavTarget(link);
                   const isActive = activeLabel === link.label;
@@ -367,70 +367,72 @@ export function Header({ currentPath = "/" }) {
                       href={target}
                       onClick={(e) => handleSelectNav(link.label, target, e)}
                       aria-current={isActive ? "page" : undefined}
-                      className={`flex items-center justify-center rounded-xl px-2.5 py-1.5 text-center text-[12.5px] font-semibold transition-colors ${isActive
+                      className={`whitespace-nowrap rounded-full px-3 py-1.5 text-[12.5px] font-semibold transition-colors ${isActive
                         ? "btn-brand-gradient text-white shadow-xs"
-                        : "border border-[#E2E8F0]/80 bg-white/85 text-[#0F1D42] hover:border-[#93C5FD] hover:text-[#1D4ED8]"
+                        : "text-[#0F1D42] hover:bg-white/80 hover:text-[#1D4ED8]"
                         }`}
                     >
                       {link.label}
                     </a>
                   );
                 })}
+
+                {moreLinks.length > 0 && (
+                  <div className="relative">
+                    <button
+                      type="button"
+                      onClick={() => setMobileExploreOpen((open) => !open)}
+                      aria-expanded={mobileExploreOpen}
+                      aria-haspopup="menu"
+                      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-1.5 text-[12.5px] font-semibold transition-colors ${isMoreActive
+                        ? "btn-brand-gradient text-white shadow-xs"
+                        : mobileExploreOpen
+                          ? "bg-white/90 text-[#1D4ED8]"
+                          : "text-[#0F1D42] hover:bg-white/80 hover:text-[#1D4ED8]"
+                        }`}
+                    >
+                      <span>Explore</span>
+                      <ChevronDown
+                        className={`h-3.5 w-3.5 transition-transform duration-200 ${mobileExploreOpen ? "rotate-180" : ""}`}
+                        aria-hidden="true"
+                      />
+                    </button>
+
+                    {mobileExploreOpen && (
+                      <div
+                        role="menu"
+                        className="absolute left-1/2 top-full z-50 mt-2 w-64 -translate-x-1/2 max-h-60 overflow-y-auto rounded-2xl border border-[#93C5FD]/60 bg-gradient-to-br from-[#F0F6FF] via-white to-[#FFF1F2] p-2 shadow-2xl ring-1 ring-[#0F1D42]/10"
+                      >
+                        {moreLinks.map((link) => {
+                          const target = getNavTarget(link);
+                          const isItemActive = activeLabel === link.label;
+                          return (
+                            <a
+                              key={link.label}
+                              role="menuitem"
+                              href={target}
+                              onClick={(e) => handleSelectNav(link.label, target, e)}
+                              aria-current={isItemActive ? "page" : undefined}
+                              className={`block rounded-xl px-3 py-2 text-[13px] font-medium transition-colors ${isItemActive
+                                ? "btn-brand-gradient font-semibold text-white shadow-2xs"
+                                : "text-[#0F1D42] hover:bg-white/80 hover:text-[#1D4ED8]"
+                                }`}
+                            >
+                              {link.label}
+                            </a>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
 
-              {moreLinks.length > 0 && (
-                <div className="relative mt-2 border-t border-[#CBD5E1]/55 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setMobileExploreOpen((open) => !open)}
-                    aria-expanded={mobileExploreOpen}
-                    aria-haspopup="menu"
-                    className={`flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-[12.5px] font-semibold transition-colors ${isMoreActive
-                      ? "btn-brand-gradient text-white shadow-xs"
-                      : "border border-[#E2E8F0]/80 bg-white/90 text-[#0F1D42] hover:border-[#93C5FD] hover:text-[#1D4ED8]"
-                      }`}
-                  >
-                    <span>Explore</span>
-                    <ChevronDown
-                      className={`h-3.5 w-3.5 transition-transform duration-200 ${mobileExploreOpen ? "rotate-180" : ""}`}
-                      aria-hidden="true"
-                    />
-                  </button>
-
-                  {mobileExploreOpen && (
-                    <div
-                      role="menu"
-                      className="absolute left-0 right-0 top-full z-50 mt-1.5 max-h-60 overflow-y-auto rounded-2xl border border-[#93C5FD]/60 bg-gradient-to-br from-[#F0F6FF] via-white to-[#FFF1F2] p-2 shadow-2xl ring-1 ring-[#0F1D42]/10"
-                    >
-                      {moreLinks.map((link) => {
-                        const target = getNavTarget(link);
-                        const isItemActive = activeLabel === link.label;
-                        return (
-                          <a
-                            key={link.label}
-                            role="menuitem"
-                            href={target}
-                            onClick={(e) => handleSelectNav(link.label, target, e)}
-                            aria-current={isItemActive ? "page" : undefined}
-                            className={`block rounded-xl px-3 py-2 text-[13px] font-medium transition-colors ${isItemActive
-                              ? "btn-brand-gradient font-semibold text-white shadow-2xs"
-                              : "text-[#0F1D42] hover:bg-white/80 hover:text-[#1D4ED8]"
-                              }`}
-                          >
-                            {link.label}
-                          </a>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              )}
-
-              <div className="mt-2.5 grid grid-cols-2 gap-2 border-t border-[#CBD5E1]/55 pt-2.5">
+              <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2.5 border-t border-[#CBD5E1]/55 pt-2.5">
                 <a
                   href="/#student-corner"
                   onClick={(e) => handleSelectNav("Result", "/#student-corner", e)}
-                  className="result-blink inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-1.5 text-[12.5px] font-bold"
+                  className="result-blink inline-flex items-center justify-center gap-1.5 rounded-full border px-4 py-1.5 text-[12.5px] font-bold"
                 >
                   <span className="relative flex h-2 w-2" aria-hidden="true">
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#8F141C] opacity-75" />
@@ -448,7 +450,7 @@ export function Header({ currentPath = "/" }) {
                       e
                     )
                   }
-                  className="btn-brand-gradient inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-[12.5px] font-semibold shadow-xs"
+                  className="btn-brand-gradient inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-1.5 text-[12.5px] font-semibold shadow-xs"
                 >
                   {missionCta.label || "Join Our Mission"}
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
