@@ -344,122 +344,154 @@ export function Header({ currentPath = "/" }) {
           </button>
         </div>
 
-        {/* Mobile Tap-Away Backdrop & Compact Drawer */}
-        {mobileOpen && (
-          <>
-            <div
-              aria-hidden="true"
-              onClick={() => setMobileOpen(false)}
-              className="fixed inset-0 top-[66px] z-40 bg-transparent sm:top-[72px] lg:hidden"
-            />
-            <nav
-              id="mobile-navigation"
-              aria-label="Mobile navigation"
-              className="relative z-50 overflow-visible border-t border-[#93C5FD]/60 bg-gradient-to-br from-[#F0F6FF] via-white to-[#FFF1F2] px-4 pb-3.5 pt-3 shadow-xl lg:hidden sm:px-6"
-            >
-              <div className="flex flex-wrap items-center justify-center gap-1">
-                {fallbackPrimary.map((link) => {
-                  const target = getNavTarget(link);
-                  const isActive = activeLabel === link.label;
-                  return (
-                    <a
-                      key={link.label}
-                      href={target}
-                      onClick={(e) => handleSelectNav(link.label, target, e)}
-                      aria-current={isActive ? "page" : undefined}
-                      className={`whitespace-nowrap rounded-full px-3 py-1.5 text-[12.5px] font-semibold transition-colors ${isActive
-                        ? "btn-brand-gradient text-white shadow-xs"
-                        : "text-[#0F1D42] hover:bg-white/80 hover:text-[#1D4ED8]"
-                        }`}
-                    >
-                      {link.label}
-                    </a>
-                  );
-                })}
-
-                {moreLinks.length > 0 && (
-                  <div className="relative">
-                    <button
-                      type="button"
-                      onClick={() => setMobileExploreOpen((open) => !open)}
-                      aria-expanded={mobileExploreOpen}
-                      aria-haspopup="menu"
-                      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-1.5 text-[12.5px] font-semibold transition-colors ${isMoreActive
-                        ? "btn-brand-gradient text-white shadow-xs"
-                        : mobileExploreOpen
-                          ? "bg-white/90 text-[#1D4ED8]"
-                          : "text-[#0F1D42] hover:bg-white/80 hover:text-[#1D4ED8]"
-                        }`}
-                    >
-                      <span>Explore</span>
-                      <ChevronDown
-                        className={`h-3.5 w-3.5 transition-transform duration-200 ${mobileExploreOpen ? "rotate-180" : ""}`}
-                        aria-hidden="true"
-                      />
-                    </button>
-
-                    {mobileExploreOpen && (
-                      <div
-                        role="menu"
-                        className="absolute left-1/2 top-full z-50 mt-2 w-64 -translate-x-1/2 max-h-60 overflow-y-auto rounded-2xl border border-[#93C5FD]/60 bg-gradient-to-br from-[#F0F6FF] via-white to-[#FFF1F2] p-2 shadow-2xl ring-1 ring-[#0F1D42]/10"
-                      >
-                        {moreLinks.map((link) => {
-                          const target = getNavTarget(link);
-                          const isItemActive = activeLabel === link.label;
-                          return (
-                            <a
-                              key={link.label}
-                              role="menuitem"
-                              href={target}
-                              onClick={(e) => handleSelectNav(link.label, target, e)}
-                              aria-current={isItemActive ? "page" : undefined}
-                              className={`block rounded-xl px-3 py-2 text-[13px] font-medium transition-colors ${isItemActive
-                                ? "btn-brand-gradient font-semibold text-white shadow-2xs"
-                                : "text-[#0F1D42] hover:bg-white/80 hover:text-[#1D4ED8]"
-                                }`}
-                            >
-                              {link.label}
-                            </a>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-
-              <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2.5 border-t border-[#CBD5E1]/55 pt-2.5">
-                <a
-                  href="/#student-corner"
-                  onClick={(e) => handleSelectNav("Result", "/#student-corner", e)}
-                  className="result-blink inline-flex items-center justify-center gap-1.5 rounded-full border px-4 py-1.5 text-[12.5px] font-bold"
-                >
-                  <span className="relative flex h-2 w-2" aria-hidden="true">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#8F141C] opacity-75" />
-                    <span className="relative inline-flex h-2 w-2 rounded-full bg-[#8F141C]" />
-                  </span>
-                  Result 2026
-                </a>
-                <a
-                  href={missionCta.href?.startsWith("#") ? `/${missionCta.href}` : missionCta.href || "/#contact"}
-                  title={missionCta.description || undefined}
-                  onClick={(e) =>
-                    handleSelectNav(
-                      "Contact",
-                      missionCta.href?.startsWith("#") ? `/${missionCta.href}` : missionCta.href || "/#contact",
-                      e
-                    )
-                  }
-                  className="btn-brand-gradient inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-1.5 text-[12.5px] font-semibold shadow-xs"
-                >
-                  {missionCta.label || "Join Our Mission"}
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
-              </div>
-            </nav>
-          </>
-        )}
       </header>
+
+      {/* Mobile Sidebar Drawer Overlay with Smooth Slide & Fade Transition */}
+      <div
+        aria-hidden="true"
+        onClick={() => setMobileOpen(false)}
+        className={`fixed inset-0 z-[55] bg-[#0B173D]/35 backdrop-blur-[2px] transition-opacity duration-300 ease-out lg:hidden ${
+          mobileOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
+        }`}
+      />
+      <aside
+        id="mobile-navigation"
+        aria-label="Mobile navigation"
+        aria-hidden={!mobileOpen}
+        inert={!mobileOpen ? "" : undefined}
+        className={`fixed inset-y-0 right-0 z-[60] flex w-[285px] max-w-[85vw] flex-col border-l border-[#93C5FD]/60 bg-gradient-to-b from-[#F0F6FF] via-white to-[#FFF1F2] shadow-2xl transition-transform duration-300 ease-out will-change-transform lg:hidden ${
+          mobileOpen ? "translate-x-0" : "translate-x-full"
+        }`}
+      >
+        {/* Sidebar Header */}
+        <div className="flex items-center justify-between border-b border-[#CBD5E1]/60 px-4 py-3.5">
+          <div className="min-w-0">
+            <p className="truncate text-[13.5px] font-extrabold text-[#0B173D]">
+              {org.name}
+            </p>
+            <p className="text-[10.5px] font-bold tracking-[0.06em] text-[#8F141C] uppercase">
+              {org.tagline}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setMobileOpen(false)}
+            aria-label="Close navigation sidebar"
+            className="btn-secondary-gradient inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#0F1D42]"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+
+        {/* Sidebar Links */}
+        <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-1">
+          {fallbackPrimary.map((link) => {
+            const target = getNavTarget(link);
+            const isActive = activeLabel === link.label;
+            return (
+              <a
+                key={link.label}
+                href={target}
+                onClick={(e) => handleSelectNav(link.label, target, e)}
+                aria-current={isActive ? "page" : undefined}
+                className={`flex items-center rounded-xl px-3.5 py-2.5 text-[14px] font-semibold transition-colors ${isActive
+                  ? "btn-brand-gradient text-white shadow-xs"
+                  : "text-[#0F1D42] hover:bg-white/80 hover:text-[#1D4ED8]"
+                  }`}
+              >
+                {link.label}
+              </a>
+            );
+          })}
+
+          {moreLinks.length > 0 && (
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={() => setMobileExploreOpen((open) => !open)}
+                aria-expanded={mobileExploreOpen}
+                aria-haspopup="menu"
+                className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-[14px] font-semibold transition-colors ${isMoreActive
+                  ? "btn-brand-gradient text-white shadow-xs"
+                  : mobileExploreOpen
+                    ? "bg-white/90 text-[#1D4ED8]"
+                    : "text-[#0F1D42] hover:bg-white/80 hover:text-[#1D4ED8]"
+                  }`}
+              >
+                <span>Explore</span>
+                <ChevronDown
+                  className={`h-4 w-4 transition-transform duration-200 ${mobileExploreOpen ? "rotate-180" : ""}`}
+                  aria-hidden="true"
+                />
+              </button>
+
+              <div
+                aria-hidden={!mobileExploreOpen}
+                className={`grid transition-all duration-250 ease-out ${
+                  mobileExploreOpen ? "mt-1 grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+                }`}
+              >
+                <div className="overflow-hidden">
+                  <div
+                    role="menu"
+                    className="ml-3 space-y-0.5 border-l-2 border-[#93C5FD]/70 pl-2.5"
+                  >
+                    {moreLinks.map((link) => {
+                      const target = getNavTarget(link);
+                      const isItemActive = activeLabel === link.label;
+                      return (
+                        <a
+                          key={link.label}
+                          role="menuitem"
+                          href={target}
+                          onClick={(e) => handleSelectNav(link.label, target, e)}
+                          aria-current={isItemActive ? "page" : undefined}
+                          className={`block rounded-lg px-3 py-2 text-[13px] font-medium transition-colors ${isItemActive
+                            ? "btn-brand-gradient font-semibold text-white shadow-2xs"
+                            : "text-[#334155] hover:bg-white/80 hover:text-[#1D4ED8]"
+                            }`}
+                        >
+                          {link.label}
+                        </a>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </nav>
+
+        {/* Sidebar Pinned Footer Actions */}
+        <div className="space-y-2 border-t border-[#CBD5E1]/60 bg-white/60 p-4">
+          <a
+            href="/#student-corner"
+            onClick={(e) => handleSelectNav("Result", "/#student-corner", e)}
+            className="result-blink inline-flex w-full items-center justify-center gap-2 rounded-xl border px-4 py-2 text-[13px] font-bold"
+          >
+            <span className="relative flex h-2 w-2" aria-hidden="true">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#8F141C] opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-[#8F141C]" />
+            </span>
+            Result 2026
+          </a>
+          <a
+            href={missionCta.href?.startsWith("#") ? `/${missionCta.href}` : missionCta.href || "/#contact"}
+            title={missionCta.description || undefined}
+            onClick={(e) =>
+              handleSelectNav(
+                "Contact",
+                missionCta.href?.startsWith("#") ? `/${missionCta.href}` : missionCta.href || "/#contact",
+                e
+              )
+            }
+            className="btn-brand-gradient inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-[13px] font-semibold shadow-xs"
+          >
+            {missionCta.label || "Join Our Mission"}
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
+        </div>
+      </aside>
 
       {/* Vertical Right-Edge Floating Join Our Mission Tab (lg+) */}
       <a
